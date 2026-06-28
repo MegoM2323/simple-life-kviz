@@ -1,0 +1,1441 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Какой у тебя тип ступора — тест за пару минут · Simple Life</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231f6feb%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2738%27 font-family=%27Arial,sans-serif%27 font-weight=%27bold%27 fill=%27%23fff%27 text-anchor=%27middle%27%3E1D%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0d0f14; --bg2:#141822; --bg3:#1c2230; --line:#2a3242;
+  --tx:#e6e9ef; --tx2:#9aa4b6; --tx3:#6b7588;
+  --acc:#5b8cff; --acc2:#3fd6a6; --warn:#ffb454; --bad:#ff6b6b; --good:#3fd6a6;
+  --rad:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--tx);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  display:flex;min-height:100vh;
+}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* SIDEBAR */
+#nav{
+  width:236px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--line);
+  height:100vh;position:sticky;top:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:12px 0 18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+}
+#nav::-webkit-scrollbar{width:8px}
+#nav::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+#nav::-webkit-scrollbar-thumb:hover{background:var(--tx3)}
+#nav::-webkit-scrollbar-track{background:transparent}
+#nav .brand{
+  padding:8px 18px 10px;border-bottom:1px solid var(--line);margin-bottom:5px;
+  position:sticky;top:-12px;background:var(--bg2);z-index:2;
+}
+#nav .brand b{font-size:15px;display:block;color:var(--tx)}
+#nav .brand span{font-size:10px;color:var(--tx3);letter-spacing:.04em;text-transform:uppercase}
+#nav a{
+  display:flex;align-items:center;gap:8px;padding:7px 18px;color:var(--tx2);
+  font-size:13px;border-left:3px solid transparent;line-height:1.3;
+  transition:background .14s,color .14s,border-color .14s;
+}
+#nav a:hover{background:var(--bg3);text-decoration:none;color:var(--tx)}
+#nav a.active{border-left-color:var(--acc);background:var(--bg3);color:var(--tx);font-weight:600}
+#nav a .n{font-size:10.5px;color:var(--tx3);width:16px;text-align:right;flex-shrink:0}
+#nav .grp{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:11px 18px 4px;line-height:1.3}
+#nav .tools{padding:11px 18px 2px;border-top:1px solid var(--line);margin-top:7px}
+#nav .tools button{
+  width:100%;margin-bottom:6px;background:var(--bg3);color:var(--tx2);border:1px solid var(--line);
+  padding:6px;border-radius:7px;cursor:pointer;font-size:11.5px;transition:color .14s,border-color .14s;
+}
+#nav .tools button:hover{color:var(--tx);border-color:var(--acc)}
+
+/* кнопка-гамбургер (видна только в drawer-режиме) */
+.nav-toggle{
+  display:none;position:fixed;top:14px;left:14px;z-index:1002;
+  align-items:center;gap:8px;background:var(--bg2);color:var(--tx);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:600;
+  box-shadow:0 4px 16px rgba(0,0,0,.4);transition:border-color .14s,background .14s;
+}
+.nav-toggle:hover{border-color:var(--acc)}
+.nav-toggle .bars{
+  display:inline-flex;flex-direction:column;gap:3px;width:17px;flex-shrink:0;
+}
+.nav-toggle .bars span{display:block;height:2px;background:var(--tx);border-radius:2px;transition:transform .22s,opacity .22s}
+.nav-toggle .nt-label{
+  max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2);
+}
+body.nav-open .nav-toggle .bars span:nth-child(1){transform:translateY(5px) rotate(45deg)}
+body.nav-open .nav-toggle .bars span:nth-child(2){opacity:0}
+body.nav-open .nav-toggle .bars span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+
+/* backdrop-оверлей */
+.nav-backdrop{
+  display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .28s;
+}
+
+/* DRAWER-режим: планшеты и мобайл */
+@media(max-width:1024px){
+  .nav-toggle{display:flex}
+  .nav-backdrop{display:block}
+  #nav{
+    position:fixed;top:0;left:0;z-index:1001;
+    width:280px;max-width:86vw;height:100vh;
+    border-right:1px solid var(--line);box-shadow:6px 0 28px rgba(0,0,0,.5);
+    transform:translateX(-100%);padding-top:16px;
+  }
+  body.nav-open #nav{transform:translateX(0)}
+  body.nav-open .nav-backdrop{opacity:1;pointer-events:auto}
+  body.nav-open{overflow:hidden}
+  main{padding:70px 22px 80px}
+}
+@media(max-width:760px){
+  main{padding:66px 16px 70px}
+  /* узкие экраны: таблица скроллится внутри себя, не растягивает страницу.
+     !important — базовое правило table{overflow:hidden} идёт ниже по файлу */
+  table{display:block;overflow-x:auto !important;-webkit-overflow-scrolling:touch}
+}
+
+/* MAIN */
+main{flex:1;min-width:0;padding:34px 46px 90px;max-width:1180px}
+.page-h{margin-bottom:6px;font-size:27px;font-weight:700;letter-spacing:-.01em}
+.page-sub{color:var(--tx2);margin-bottom:26px;font-size:14px}
+h2{font-size:19px;margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+h3{font-size:15.5px;margin:20px 0 9px;color:var(--tx)}
+p{margin-bottom:11px;color:var(--tx)}
+ul,ol{margin:0 0 12px 22px}
+li{margin-bottom:5px}
+strong{color:#fff}
+code{background:var(--bg3);padding:2px 6px;border-radius:5px;font-size:12.5px;color:var(--acc2)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--rad);padding:18px 20px;margin-bottom:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:var(--rad);padding:15px 17px}
+.kpi .v{font-size:25px;font-weight:700;color:var(--acc)}
+.kpi .l{font-size:12px;color:var(--tx2);margin-top:2px}
+.kpi.good .v{color:var(--good)} .kpi.warn .v{color:var(--warn)} .kpi.bad .v{color:var(--bad)}
+
+/* CALLOUTS */
+.box{border-radius:var(--rad);padding:14px 17px;margin-bottom:16px;border:1px solid;font-size:14px}
+.box.warn{background:rgba(255,180,84,.08);border-color:rgba(255,180,84,.35)}
+.box.bad{background:rgba(255,107,107,.08);border-color:rgba(255,107,107,.35)}
+.box.good{background:rgba(63,214,166,.08);border-color:rgba(63,214,166,.35)}
+.box.info{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35)}
+.box b.tag{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.box.warn b.tag{color:var(--warn)} .box.bad b.tag{color:var(--bad)}
+.box.good b.tag{color:var(--good)} .box.info b.tag{color:var(--acc)}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:13.5px;background:var(--bg2);
+  border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg3);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--tx2);font-weight:600}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--bg3)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.edit{outline:none;border-radius:4px;transition:background .15s}
+.edit:focus{background:rgba(91,140,255,.13);box-shadow:0 0 0 1px var(--acc)}
+.edit:hover{background:rgba(255,255,255,.03)}
+.score{font-weight:700}
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.pill.g{background:rgba(63,214,166,.15);color:var(--good)}
+.pill.y{background:rgba(255,180,84,.15);color:var(--warn)}
+.pill.r{background:rgba(255,107,107,.15);color:var(--bad)}
+
+/* CHECKLIST */
+.chk{display:flex;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;
+  background:var(--bg2);cursor:pointer;align-items:flex-start}
+.chk:hover{border-color:var(--acc)}
+.chk input{margin-top:3px;width:16px;height:16px;flex-shrink:0;accent-color:var(--acc2);cursor:pointer}
+.chk.done{opacity:.5}
+.chk.done .t{text-decoration:line-through}
+.chk .t{font-size:13.5px}
+.chk .d{font-size:12px;color:var(--tx3)}
+
+/* CALC */
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.calc-row label{font-size:13px;color:var(--tx2)}
+.calc-row input{background:var(--bg3);border:1px solid var(--line);color:var(--tx);
+  padding:6px 9px;border-radius:7px;width:120px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.calc-row input:focus{outline:none;border-color:var(--acc)}
+.calc-out{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px;border-bottom:1px dashed var(--line)}
+.calc-out b{font-variant-numeric:tabular-nums}
+.calc-v-acc{color:var(--acc)}
+.calc-v-good{color:var(--good)}
+.calc-select{background:var(--bg3);border:1px solid var(--line);color:var(--tx);
+  padding:6px 9px;border-radius:7px;font-size:13px}
+.calc-select:focus{outline:none;border-color:var(--acc)}
+.preset-btns{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.preset-btns button{background:var(--bg3);border:1px solid var(--line);color:var(--tx2);
+  padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.preset-btns button:hover,.preset-btns button.on{border-color:var(--acc);color:var(--tx)}
+
+.note{width:100%;background:var(--bg3);border:1px dashed var(--line);color:var(--tx);
+  border-radius:9px;padding:11px;font:inherit;font-size:13px;resize:vertical;min-height:70px;margin-bottom:8px}
+.note:focus{outline:none;border-color:var(--acc);border-style:solid}
+.note-lbl{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+
+.bignav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:900px){.bignav{grid-template-columns:1fr}}
+.bignav a{background:var(--bg2);border:1px solid var(--line);border-radius:var(--rad);padding:15px 17px;display:block}
+.bignav a:hover{border-color:var(--acc);text-decoration:none}
+.bignav a b{color:var(--tx);font-size:15px}
+.bignav a span{color:var(--tx2);font-size:12.5px;display:block;margin-top:3px}
+.bignav a .n{color:var(--tx3);font-size:12px}
+
+.src{font-size:11.5px;color:var(--tx3);margin-top:4px}
+.src a{color:var(--tx3)}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tg{font-size:11px;background:var(--bg3);border:1px solid var(--line);padding:2px 9px;border-radius:20px;color:var(--tx2)}
+hr{border:none;border-top:1px solid var(--line);margin:24px 0}
+
+/* TABS */
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 20px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tab-btn{background:var(--bg2);border:1px solid var(--line);color:var(--tx2);
+  padding:9px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.tab-btn:hover{color:var(--tx);border-color:var(--acc)}
+.tab-btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab-btn .b{display:block;font-size:10.5px;font-weight:700;opacity:.7;margin-top:1px}
+.tab-pane{display:none}
+.tab-pane.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ACCORDION */
+.acc{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg2);overflow:hidden}
+.acc-head{display:flex;align-items:center;gap:11px;padding:11px 14px;cursor:pointer;user-select:none}
+.acc-head:hover{background:var(--bg3)}
+.acc-head .chev{color:var(--tx3);font-size:12px;transition:transform .2s;flex-shrink:0}
+.acc.open .chev{transform:rotate(90deg)}
+.acc-head .a-cb{width:17px;height:17px;flex-shrink:0;accent-color:var(--acc2);cursor:pointer}
+.acc-head .a-t{font-size:14px;font-weight:600;flex:1}
+.acc-head .a-tag{font-size:11px;color:var(--tx3);flex-shrink:0}
+.acc.done .a-t{text-decoration:line-through;opacity:.55}
+.acc-body{display:none;padding:4px 14px 13px 42px;border-top:1px solid var(--line)}
+.acc.open .acc-body{display:block}
+.acc-body ol,.acc-body ul{margin:9px 0 4px 16px}
+.acc-body li{font-size:13px;margin-bottom:5px;color:var(--tx)}
+.acc-body .kpi-line{font-size:12.5px;color:var(--acc2);margin-top:8px;font-weight:600}
+
+/* STEPPER (число с кнопками) */
+.stepper{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg3)}
+.stepper button{background:var(--bg2);border:none;color:var(--tx2);width:28px;cursor:pointer;font-size:15px;line-height:1;
+  display:flex;align-items:center;justify-content:center;transition:background .12s}
+.stepper button:hover{background:var(--acc);color:#fff}
+.stepper input{border:none;background:transparent;color:var(--tx);width:78px;text-align:center;
+  font-size:13px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus{outline:none;background:rgba(91,140,255,.1)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--acc2);color:#06281f;
+  padding:11px 18px;border-radius:9px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.muted{color:var(--tx2)}
+.flow{display:flex;flex-direction:column;gap:0}
+.flow .step{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:11px 14px;position:relative}
+.flow .arrow{text-align:center;color:var(--tx3);font-size:18px;line-height:1;padding:3px 0}
+.flow .step .s-n{font-size:11px;color:var(--acc);font-weight:700}
+.flow .step .s-t{font-weight:600;font-size:14px}
+.flow .step .s-d{font-size:12.5px;color:var(--tx2)}
+
+/* ===== ФИНАНСОВОЕ ПРИЛОЖЕНИЕ ===== */
+/* бейдж актуальности ставок */
+.fin-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  background:rgba(63,214,166,.13);color:var(--good);border:1px solid rgba(63,214,166,.35);
+  padding:4px 11px;border-radius:20px;margin-left:8px;vertical-align:middle}
+/* прогресс-бар (налог, дашборд) */
+.fin-track{height:12px;background:var(--bg3);border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.fin-track .fin-fill{height:100%;border-radius:7px;transition:width .35s ease,background .25s}
+/* сегменты буфера зарплаты (модуль 3) */
+.fin-segs{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.fin-seg{flex:1;min-width:34px;height:46px;background:var(--bg3);border:1px solid var(--line);
+  border-radius:7px;position:relative;overflow:hidden}
+.fin-seg.on{background:var(--good);border-color:var(--good)}
+.fin-seg.part::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:var(--p,0%);
+  background:var(--warn)}
+/* график дохода по месяцам (модуль 4) */
+.fin-chart{display:flex;align-items:flex-end;gap:6px;height:170px;padding:10px 4px 0;
+  background:var(--bg3);border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.fin-bar{flex:1;min-width:14px;background:var(--acc);border-radius:5px 5px 0 0;position:relative;
+  transition:height .3s ease;min-height:4px}
+.fin-bar.below{background:var(--warn)}
+.fin-bar.lean{background:var(--bad)}
+.fin-bar-lbl{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--tx3)}
+/* кольцо итогового балла дашборда */
+.fin-ring{width:128px;height:128px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(var(--bg3) 0deg,var(--bg3) 0);margin:0 auto}
+.fin-ring .fin-ring-in{width:100px;height:100px;border-radius:50%;background:var(--bg2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fin-ring .fin-ring-in b{font-size:32px;line-height:1;color:var(--tx)}
+.fin-ring .fin-ring-in span{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em}
+/* переключатель режима (физлицо/юрлицо) */
+.fin-toggle{display:flex;gap:7px;margin:4px 0 14px}
+.fin-toggle button{flex:1;background:var(--bg3);border:1px solid var(--line);color:var(--tx2);
+  padding:9px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600}
+.fin-toggle button:hover{border-color:var(--acc);color:var(--tx)}
+.fin-toggle button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* строка чек-бокса в калькуляторе */
+.fin-cbrow{display:flex;align-items:center;gap:9px;padding:9px 0;font-size:13px;color:var(--tx2)}
+.fin-cbrow input{width:16px;height:16px;accent-color:var(--acc2);cursor:pointer}
+/* print-стили — личный финансовый план */
+@media print{
+  #nav,.nav-toggle,.nav-backdrop,.tabs,.preset-btns,.fin-toggle,.stepper button,.note,.note-lbl{display:none!important}
+  body{display:block;background:#fff;color:#000}
+  main{max-width:100%;padding:0}
+  .tab-pane{display:block!important;page-break-inside:avoid;margin-bottom:18px}
+  .card,.box,.kpi{border-color:#ccc;background:#fff;color:#000}
+  .kpi .v,.fin-ring .fin-ring-in b{color:#000}
+}
+
+</style>
+<style>
+/* ===== Лид-магнит «Тип ступора» — продуктовая специфика ===== */
+/* standalone-продукт: без боковой навигации сайта-доклада, контент по центру */
+body{display:block}
+main{max-width:680px;margin:0 auto;padding:38px 20px 80px}
+
+/* экраны квиза — показывается только активный */
+.kv-screen{display:none}
+.kv-screen.on{display:block;animation:fade .25s ease}
+
+/* шапка-марка продукта */
+.kv-brand{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);
+  text-align:center;margin-bottom:18px}
+
+/* экран входа */
+.kv-intro-h{font-size:28px;font-weight:700;line-height:1.25;letter-spacing:-.01em;
+  text-align:center;margin-bottom:14px}
+.kv-intro-h .acc{color:var(--acc)}
+.kv-promise{text-align:center;color:var(--tx2);font-size:15px;margin-bottom:22px}
+.kv-meta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.kv-meta .tg{font-size:12px;background:var(--bg3);border:1px solid var(--line);
+  padding:5px 12px;border-radius:20px;color:var(--tx2)}
+
+/* крупная кнопка действия */
+.kv-cta{display:block;width:100%;background:var(--acc);color:#fff;border:none;
+  padding:15px;border-radius:11px;cursor:pointer;font:inherit;font-size:16px;font-weight:700;
+  transition:filter .14s}
+.kv-cta:hover{filter:brightness(1.08)}
+.kv-cta.sec{background:var(--bg3);color:var(--tx);border:1px solid var(--line)}
+.kv-cta.sec:hover{filter:none;border-color:var(--acc)}
+
+/* прогресс-бар вопросов */
+.kv-prog{margin-bottom:20px}
+.kv-prog-track{height:8px;background:var(--bg3);border:1px solid var(--line);
+  border-radius:6px;overflow:hidden}
+.kv-prog-fill{height:100%;background:var(--acc);border-radius:6px;width:0;transition:width .3s ease}
+.kv-prog-text{font-size:11px;color:var(--tx3);text-transform:uppercase;
+  letter-spacing:.05em;margin-top:7px}
+
+/* вопрос и карточки-варианты */
+.kv-q{font-size:21px;font-weight:700;line-height:1.3;margin-bottom:6px}
+.kv-q-hint{font-size:13px;color:var(--tx3);margin-bottom:16px}
+.kv-options{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.opt-card{text-align:left;background:var(--bg2);border:1px solid var(--line);
+  color:var(--tx);padding:14px 16px;border-radius:11px;cursor:pointer;
+  font:inherit;font-size:14.5px;line-height:1.4;transition:border-color .14s,background .14s}
+.opt-card:hover{border-color:var(--acc)}
+.opt-card.on{border-color:var(--acc);background:rgba(91,140,255,.12)}
+
+.kv-nav{display:flex;justify-content:flex-start}
+.kv-back{background:none;border:none;color:var(--tx3);cursor:pointer;
+  font:inherit;font-size:13px;padding:4px 0}
+.kv-back:hover{color:var(--tx)}
+
+/* экран-перевал: краткий результат + скрининг красных флагов */
+.kv-result-mini{background:var(--bg2);border:1px solid var(--line);border-radius:var(--rad);
+  padding:20px;text-align:center;margin-bottom:18px}
+.kv-result-mini .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--acc);margin-bottom:6px}
+.kv-result-mini .type{font-size:26px;font-weight:700;margin-bottom:6px}
+.kv-result-mini .lead{font-size:14px;color:var(--tx2)}
+.kv-screen-q{margin-bottom:14px}
+.kv-screen-q .sq{font-size:14.5px;line-height:1.4;margin-bottom:9px}
+.kv-screen-yn{display:flex;gap:9px}
+.kv-screen-yn .opt-card{flex:1;text-align:center}
+
+/* результат */
+.kv-res-head{text-align:center;margin-bottom:8px}
+.kv-res-head .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+.kv-res-head .type{font-size:28px;font-weight:700;margin:4px 0}
+.kv-res-head .lead{font-size:14px;color:var(--tx2)}
+.tip-card h3{display:flex;align-items:center;gap:9px;margin-top:0}
+.tip-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+  flex-shrink:0;background:var(--acc);color:#fff;border-radius:50%;font-size:12px;font-weight:700}
+.kv-bridge{margin-top:18px}
+.kv-bridge a{color:#fff}
+</style></head><body data-product="lid-kviz-stupor">
+
+<main>
+<div class="kv-brand">Simple Life · бесплатный тест</div>
+
+<!-- ============ ЭКРАН 1 · ВХОД ============ -->
+<section id="intro" class="kv-screen on">
+  <h1 class="kv-intro-h">Какой у тебя <span class="acc">тип ступора</span>?</h1>
+  <p class="kv-promise">Апатия, прокрастинация или откат после выгорания — за каждым «не могу себя заставить» стоит свой механизм. Тест за пару минут покажет, какой именно держит тебя на месте.</p>
+  <div class="kv-meta">
+    <span class="tg">8 коротких вопросов</span>
+    <span class="tg">~2 минуты</span>
+    <span class="tg">бесплатно</span>
+  </div>
+  <button id="startBtn" class="kv-cta" type="button">Пройти тест</button>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Тест — инструмент самонаблюдения, а не медицинская диагностика. Если состояние тяжёлое — обратись к специалисту.</p>
+  <div class="box info" style="margin-top:20px">
+    <b class="tag">Что в конце</b>Сразу и бесплатно: какой паттерн держит тебя на месте и почему, понятный разбор механизма и один приём, который можно попробовать сегодня.
+  </div>
+  <div class="box warn">
+    <b class="tag">Важно</b>Тест не ставит диагноз — это инструмент само-наблюдения. Он показывает преобладающий паттерн, а не клиническое состояние. Если состояние тяжёлое и держится неделями, обратись к врачу или психотерапевту.
+  </div>
+</section>
+
+<!-- ============ ЭКРАНЫ 2–9 · ВОПРОСЫ ============ -->
+<section id="quiz" class="kv-screen">
+  <div class="kv-prog">
+    <div class="kv-prog-track"><div id="qProgFill" class="kv-prog-fill"></div></div>
+    <div id="qProgText" class="kv-prog-text">Вопрос 1 из 8</div>
+  </div>
+  <h2 id="qTitle" class="kv-q" style="border:none;padding:0;margin:0 0 6px"></h2>
+  <p id="qHint" class="kv-q-hint"></p>
+  <div id="qOptions" class="kv-options"></div>
+  <div class="kv-nav">
+    <button id="qBack" class="kv-back" type="button">← Назад</button>
+  </div>
+</section>
+
+<!-- ============ ЭКРАН 10 · ПЕРЕВАЛ + СКРИНИНГ КРАСНЫХ ФЛАГОВ ============ -->
+<section id="gate" class="kv-screen">
+  <div class="kv-result-mini">
+    <div class="lbl">Твой преобладающий паттерн</div>
+    <div id="gateType" class="type"></div>
+    <div id="gateLead" class="lead"></div>
+  </div>
+  <div class="box info">
+    <b class="tag">Ещё два вопроса — про самочувствие</b>Прежде чем открыть разбор, отметь честно. Это нужно, чтобы понять, подойдут ли тебе методички вообще — или сейчас важнее другое.
+  </div>
+  <div id="screenQ" class="kv-screen-q"></div>
+  <button id="gateBtn" class="kv-cta" type="button" disabled>Открыть разбор</button>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Разбор откроется сразу и бесплатно — без формы и без сбора контактов.</p>
+</section>
+
+<!-- ============ ЭКРАН 11 · РЕЗУЛЬТАТ ============ -->
+<section id="result" class="kv-screen">
+  <div class="kv-res-head">
+    <div class="lbl">Твой тип ступора</div>
+    <div id="resType" class="type"></div>
+    <div id="resLead" class="lead"></div>
+  </div>
+
+  <!-- приоритетный блок: показывается при красных флагах в скрининге -->
+  <div id="resEscalate"></div>
+
+  <div class="card">
+    <h3>Почему это происходит с тобой</h3>
+    <p id="resDesc" class="muted" style="margin:0"></p>
+  </div>
+
+  <h2>Один приём, который можно попробовать сегодня</h2>
+  <div id="resTips"></div>
+
+  <div class="box info">
+    <b class="tag">Это пробник</b>Один приём показывает, как работает подход. Полный набор техник под твой тип — дробление, режимные якоря, защита ресурса и план на срыв — разворачивается шаг за шагом в методичке и курсе ниже.
+  </div>
+
+  <div class="box warn">
+    <b class="tag">Дисклеймер</b>Тест не ставит диагноз — это само-наблюдение, а не медицинское заключение. Simple Life не диагностирует и не лечит. Если состояние тяжёлое и держится неделями, обратись к врачу или психотерапевту. Если поддержка нужна прямо сейчас — телефон экстренной психологической помощи МЧС России: <b>8 (495) 989-50-50</b> — круглосуточно, бесплатно, анонимно.
+  </div>
+
+  <div class="box good kv-bridge">
+    <b class="tag">→ Следующий шаг</b>Понять механизм — половина дела. Полную семидневную дорожку под твой тип мы собрали в методичке <strong>«7 дней до первого шага»</strong>: по одному микро-заданию в день, с трекером и калькуляторами. Понимание даёт направление — семь дней превращают его в движение.
+  </div>
+
+  <button class="kv-cta sec" type="button" data-action="restart">Пройти тест заново</button>
+</section>
+
+</main>
+
+<script>
+/* ===== Simple Life — общее ядро диджитал-продуктов (SLCore) =====
+   Offline-first: вся логика и данные в браузере, ничего не уходит на сервер.
+   Подключается каждым из 5 standalone-продуктов вместе с style.css и своим JS.
+   Навигации сайта-доклада здесь нет — продукты её не используют. */
+
+(function (global) {
+  'use strict';
+
+  /* ---- localStorage с явным id продукта ----
+     Id берётся из data-product на <body> (скрипт подключается в конце body,
+     поэтому document.body уже существует); фоллбэк — имя HTML-файла.
+     Явный id защищает прогресс от обнуления при переименовании файла. */
+  var FILE = (location.pathname.split('/').pop() || 'index.html').replace(/\.html?$/i, '');
+  var PAGE = (document.body && document.body.getAttribute('data-product')) || FILE;
+  var PKEY = 'sl_' + PAGE;
+
+  function store() {
+    try {
+      var raw = localStorage.getItem(PKEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function save(obj) {
+    try {
+      localStorage.setItem(PKEY, JSON.stringify(obj || {}));
+    } catch (e) {
+      /* приватный режим / переполнение квоты — пишем молча, продукт не падает */
+    }
+  }
+  function setVal(key, value) {
+    if (!key) return;
+    var o = store();
+    o[key] = value;
+    save(o);
+  }
+  function getVal(key) {
+    return store()[key];
+  }
+
+  /* ---- безопасный парс числа: не падает на null/мусоре/overflow ----
+     Порог 1e15 заведомо выше Unix-timestamp в мс (Date.now() ~1.78e12),
+     поэтому drip-даты не обрезаются; для пользовательского ввода
+     калькуляторов это по-прежнему рабочая защита от overflow. */
+  var MAX_NUM = 1e15;
+  function num(value, fallback) {
+    var def = (typeof fallback === 'number') ? fallback : 0;
+    if (value == null) return def;
+    var v = parseFloat(String(value).replace(',', '.'));
+    if (!isFinite(v) || isNaN(v)) return def;
+    if (v > MAX_NUM) return MAX_NUM;
+    if (v < -MAX_NUM) return -MAX_NUM;
+    return v;
+  }
+
+  function clamp(v, lo, hi) {
+    v = num(v, lo);
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  /* ---- экранирование строк перед вставкой в innerHTML / атрибуты ----
+     Экранирует и кавычки: результат безопасен внутри value="..." и т.п. */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ---- форматирование чисел ---- */
+  function fmt(n) {
+    var v = num(n, 0);
+    return Math.round(v).toLocaleString('ru-RU');
+  }
+
+  /* ---- русское склонение: forms = [1, 2-4, 5-0], напр. ['день','дня','дней'] ---- */
+  function plural(n, forms) {
+    if (!forms || forms.length < 3) return '';
+    var x = Math.abs(Math.round(num(n, 0))) % 100;
+    var x1 = x % 10;
+    if (x > 10 && x < 20) return forms[2];
+    if (x1 > 1 && x1 < 5) return forms[1];
+    if (x1 === 1) return forms[0];
+    return forms[2];
+  }
+
+  /* ---- debounce ---- */
+  function debounce(fn, ms) {
+    var t;
+    return function () {
+      var ctx = this, args = arguments;
+      clearTimeout(t);
+      t = setTimeout(function () { fn.apply(ctx, args); }, ms);
+    };
+  }
+
+  /* ---- toast-уведомление ---- */
+  var _toastTimer;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.className = 'toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1700);
+  }
+
+  /* ---- кастомные степперы для числовых полей ---- */
+  function upgradeNumberInputs() {
+    document.querySelectorAll('input[type=number]').forEach(function (inp) {
+      if (inp.closest('.stepper')) return;
+      var step = parseFloat(inp.getAttribute('step')) || 1;
+      var wrap = document.createElement('span');
+      wrap.className = 'stepper';
+      var dec = document.createElement('button');
+      dec.type = 'button';
+      dec.textContent = '−';
+      var inc = document.createElement('button');
+      inc.type = 'button';
+      inc.textContent = '+';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(dec);
+      wrap.appendChild(inp);
+      wrap.appendChild(inc);
+      var bump = function (d) {
+        var v = parseFloat(inp.value) || 0;
+        v = Math.round((v + d * step) * 1000) / 1000;
+        if (inp.min !== '' && v < parseFloat(inp.min)) v = parseFloat(inp.min);
+        if (inp.max !== '' && v > parseFloat(inp.max)) v = parseFloat(inp.max);
+        inp.value = v;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      dec.addEventListener('click', function () { bump(-1); });
+      inc.addEventListener('click', function () { bump(1); });
+    });
+  }
+
+  /* ---- экспорт данных продукта в JSON-файл ---- */
+  function exportJSON(data, filename) {
+    var payload = {
+      продукт: 'Simple Life',
+      страница: PAGE,
+      дата_экспорта: new Date().toLocaleString('ru-RU'),
+      данные: (data != null) ? data : store()
+    };
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (filename || PAGE) + '.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      toast('Файл сохранён');
+    } catch (e) {
+      toast('Не удалось сохранить файл');
+    }
+  }
+
+  /* ---- печать страницы в PDF (через диалог браузера) ---- */
+  function printPage() {
+    window.print();
+  }
+
+  /* ===================================================================
+     ДВИЖОК «Батарея ресурса»
+     5 ползунков 0-10 (сон/энергия/настроение/нагрузка/контроль) → 0-100%.
+     Нагрузка инвертируется: высокая нагрузка снижает заряд.
+     Чистая функция: не читает DOM, не пишет в storage.
+     =================================================================== */
+  function resourceBattery(values) {
+    var v = values || {};
+    var sleep = clamp(v.sleep, 0, 10);
+    var energy = clamp(v.energy, 0, 10);
+    var mood = clamp(v.mood, 0, 10);
+    var load = clamp(v.load, 0, 10);
+    var control = clamp(v.control, 0, 10);
+
+    // высокая нагрузка истощает ресурс — переводим в «запас прочности»
+    var loadRelief = 10 - load;
+
+    // веса подобраны под смысл: энергия и сон — фундамент,
+    // нагрузка и контроль — модификаторы устойчивости
+    var weighted =
+      sleep * 0.25 +
+      energy * 0.28 +
+      mood * 0.20 +
+      loadRelief * 0.15 +
+      control * 0.12;
+
+    // weighted в диапазоне 0-10 → переводим в проценты
+    var pct = Math.round(weighted * 10);
+    return clamp(pct, 0, 100);
+  }
+
+  /* словесная оценка заряда батареи */
+  function batteryLabel(pct) {
+    pct = clamp(pct, 0, 100);
+    if (pct >= 75) return { tone: 'good', text: 'Ресурс в норме' };
+    if (pct >= 45) return { tone: 'warn', text: 'Ресурс просел' };
+    if (pct >= 20) return { tone: 'bad', text: 'Ресурс на нуле' };
+    return { tone: 'bad', text: 'Глубокая разрядка' };
+  }
+
+  /* ===================================================================
+     ДВИЖОК «Дробление задачи»
+     Цель — превратить расплывчатое дело в КОНКРЕТНЫЕ под-действия,
+     а не нарезать его на одинаковые таймер-блоки.
+
+     Каркас дробления: первое физическое действие → подготовка →
+     основная часть → завершение. Тело строится либо на конкретных
+     под-действиях, которые ввёл сам пользователь, либо — если их нет —
+     движок просит их довыписать (см. needsDetail).
+
+     Детерминированный: одинаковый вход даёт одинаковый список.
+     answers: {
+       size:    'small' | 'medium' | 'big'   — масштаб дела
+       clarity: 'clear' | 'fuzzy'            — понятно ли, с чего начать
+       block:   'fear' | 'boring' | 'tired' | 'none' — что мешает
+       parts:   ['под-действие 1', ...]      — необязательно: конкретные
+                под-действия, введённые пользователем при довыводе
+     }
+
+     Возвращает массив шагов [{min, text}, ...] — он же остаётся валидным
+     списком для прямого рендера. Когда движку не хватает конкретики,
+     массив дополнительно несёт служебные поля needsDetail / prompt /
+     suggested / partsWanted, а сами шаги-заглушки в нём — приглашение
+     к довыводу. Потребитель, которому довывод не нужен, просто рендерит
+     массив как есть.
+     =================================================================== */
+  function splitTask(taskName, answers) {
+    var name = String(taskName || 'дело').trim() || 'дело';
+    var a = answers || {};
+    var size = (a.size === 'medium' || a.size === 'big') ? a.size : 'small';
+    var clarity = (a.clarity === 'fuzzy') ? 'fuzzy' : 'clear';
+    var block = ['fear', 'boring', 'tired'].indexOf(a.block) >= 0 ? a.block : 'none';
+
+    // конкретные под-действия от пользователя — чистим от пустых строк
+    var parts = [];
+    if (a.parts && a.parts.length) {
+      for (var p = 0; p < a.parts.length; p++) {
+        var t = String(a.parts[p] || '').trim();
+        if (t) parts.push(t);
+      }
+    }
+
+    // сколько под-действий нужно для осмысленного тела дробления
+    var wantParts = size === 'big' ? 4 : size === 'medium' ? 3 : 2;
+
+    var suggested = [
+      'Первое физическое действие — что открыть/достать/найти',
+      'Подготовка — что собрать или уточнить до основной работы',
+      'Основная часть — главное действие по делу',
+      'Завершение — как понять, что на сегодня хватит'
+    ].slice(0, wantParts);
+
+    /* Дело расплывчатое и пользователь ещё не выписал под-действия —
+       осмысленно дробить нечего. Движок не выдаёт безликие «Блок N»,
+       а запрашивает довывод: пусть человек назовёт конкретные действия.
+       Возвращаем массив-приглашение со служебными полями: потребитель
+       с поддержкой довывода покажет поля ввода, остальные — отрендерят
+       шаги-ориентиры как есть. */
+    if (parts.length === 0 && (clarity === 'fuzzy' || size === 'big')) {
+      var promptText = clarity === 'fuzzy'
+        ? 'Дело «' + name + '» пока расплывчатое — чтобы раздробить его, ' +
+          'сначала выпиши ' + wantParts + ' конкретных под-действия. ' +
+          'Не «поработать над делом», а выполнимые шаги: ' +
+          'что именно открыть, написать, найти, кому позвонить.'
+        : 'Дело «' + name + '» крупное — назови ' + wantParts +
+          ' его смысловых части, и движок построит шаги на них, ' +
+          'а не нарежет одинаковыми блоками.';
+      var probe = [
+        { min: 10, text: 'Прежде чем дробить дело «' + name + '», выпиши его конкретные под-действия — ориентиры ниже подскажут формат.' }
+      ];
+      for (var s = 0; s < suggested.length; s++) {
+        probe.push({ min: 10, text: 'Под-действие ' + (s + 1) + ': ' + suggested[s] + '.' });
+      }
+      probe.needsDetail = true;
+      probe.partsWanted = wantParts;
+      probe.prompt = promptText;
+      probe.suggested = suggested;
+      return probe;
+    }
+
+    var steps = [];
+
+    // ВХОД: первое физическое действие — снимает страх «большого дела».
+    // Тон входа зависит от того, что именно мешает начать.
+    if (block === 'fear') {
+      steps.push({ min: 5, text: 'Выписать на бумагу, что именно пугает в деле «' + name + '». Не план, а просто список тревог — страх на бумаге меньше страха в голове.' });
+    } else if (block === 'tired') {
+      steps.push({ min: 5, text: 'Сделать 5 минут восстановления: вода, окно, пара глубоких вдохов. Это не «безделье» — это вход в дело «' + name + '».' });
+    } else if (block === 'boring') {
+      steps.push({ min: 5, text: 'Убрать с глаз всё лишнее и подготовить только то, что нужно для дела «' + name + '». Одно расчищенное место снижает сопротивление.' });
+    } else {
+      steps.push({ min: 5, text: 'Первое физическое действие: открыть и достать всё нужное для дела «' + name + '» — файл, документ, инструмент. Пока только подготовка места.' });
+    }
+
+    // ПОДГОТОВКА: чёткая картина результата — без неё дело остаётся абстрактным
+    steps.push({ min: 10, text: 'Сформулировать одним предложением, как выглядит готовый результат дела «' + name + '». Это ориентир, по которому будет ясно, что шаг сделан.' });
+
+    // ОСНОВНАЯ ЧАСТЬ: конкретные под-действия пользователя становятся шагами.
+    // Каждый шаг — реальная под-задача с содержанием, а не «делай 15 минут».
+    if (parts.length) {
+      for (var i = 0; i < parts.length; i++) {
+        var last = (i === parts.length - 1);
+        steps.push({
+          min: parts.length > 3 ? 10 : 15,
+          text: (last ? 'Завершающее под-действие' : 'Под-действие ' + (i + 1)) +
+            ': ' + parts[i] + '. Делается отдельно, до результата этого пункта.'
+        });
+      }
+    } else {
+      // понятное небольшое дело без отдельного довывода — одно цельное действие
+      steps.push({ min: 15, text: 'Основное действие по делу «' + name + '»: довести до результата, который ты сформулировал выше. Дело небольшое — дробить дальше нет смысла.' });
+    }
+
+    // ЗАВЕРШЕНИЕ: фиксация результата и точка возврата
+    steps.push({ min: 5, text: 'Проверить результат по сформулированному ориентиру и записать, что сделано по делу «' + name + '». Если дело не закрыто — отметить, с какого под-действия продолжить.' });
+
+    return steps;
+  }
+
+  /* ===================================================================
+     DRIP-логика
+     По дате старта (timestamp в localStorage) и номеру дня возвращает,
+     открыт ли день: день N доступен, если прошло >= (N-1) полных суток.
+     =================================================================== */
+  var DAY_MS = 86400000;
+
+  /* возвращает timestamp старта; при первом обращении фиксирует «сейчас» */
+  function getStart(key) {
+    var k = key || 'sl_start';
+    var ts = num(getVal(k), 0);
+    if (!ts) {
+      ts = Date.now();
+      setVal(k, ts);
+    }
+    return ts;
+  }
+
+  /* принудительно задать дату старта (для рестарта продукта) */
+  function setStart(ts, key) {
+    setVal(key || 'sl_start', num(ts, Date.now()));
+  }
+
+  /* сколько полных суток прошло с момента старта */
+  function daysSinceStart(startTs) {
+    var ts = num(startTs, 0);
+    if (!ts) return 0;
+    var diff = Date.now() - ts;
+    if (diff < 0) return 0;
+    return Math.floor(diff / DAY_MS);
+  }
+
+  /* открыт ли день dayNumber (нумерация с 1) при заданной дате старта */
+  function isDayUnlocked(startTs, dayNumber) {
+    var n = Math.round(num(dayNumber, 1));
+    if (n <= 1) return true;
+    return daysSinceStart(startTs) >= (n - 1);
+  }
+
+  /* сколько часов осталось до открытия дня dayNumber (0 — уже открыт) */
+  function hoursUntilDay(startTs, dayNumber) {
+    var ts = num(startTs, 0);
+    var n = Math.round(num(dayNumber, 1));
+    if (n <= 1 || !ts) return 0;
+    var unlockAt = ts + (n - 1) * DAY_MS;
+    var left = unlockAt - Date.now();
+    if (left <= 0) return 0;
+    return Math.ceil(left / 3600000);
+  }
+
+  /* человекочитаемый срок до открытия: до суток — в часах, дальше — в днях.
+     «Через 696 часов» нечитабельно — большие сроки переводим в дни. */
+  function unlockEta(hours) {
+    var h = Math.max(0, Math.ceil(num(hours, 0)));
+    if (h < 24) return h + ' ' + plural(h, ['час', 'часа', 'часов']);
+    var d = Math.ceil(h / 24);
+    return d + ' ' + plural(d, ['день', 'дня', 'дней']);
+  }
+
+  var SLCore = {
+    PAGE: PAGE,
+    PKEY: PKEY,
+    DAY_MS: DAY_MS,
+    // localStorage
+    store: store,
+    save: save,
+    setVal: setVal,
+    getVal: getVal,
+    // утилиты
+    num: num,
+    clamp: clamp,
+    esc: esc,
+    fmt: fmt,
+    plural: plural,
+    debounce: debounce,
+    toast: toast,
+    upgradeNumberInputs: upgradeNumberInputs,
+    // экспорт
+    exportJSON: exportJSON,
+    printPage: printPage,
+    // движки
+    resourceBattery: resourceBattery,
+    batteryLabel: batteryLabel,
+    splitTask: splitTask,
+    // drip
+    getStart: getStart,
+    setStart: setStart,
+    daysSinceStart: daysSinceStart,
+    isDayUnlocked: isDayUnlocked,
+    hoursUntilDay: hoursUntilDay,
+    unlockEta: unlockEta
+  };
+
+  global.SLCore = SLCore;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    upgradeNumberInputs();
+    if (typeof global.pageInit === 'function') global.pageInit();
+  });
+
+})(window);
+
+</script>
+<script>
+/* ===== Simple Life — лид-магнит: квиз «Какой у тебя тип ступора» =====
+   Standalone-продукт. Подключается со style.css и sl-core.js.
+   Балльный движок на 3 шкалы: апатия / прокрастинация / откат после выгорания.
+   Между квизом и результатом — скрининг красных флагов (без сбора контактов).
+   Прогресс (шаг, ответы, результат) хранится в localStorage через SLCore. */
+
+(function (global) {
+  'use strict';
+
+  var SC = global.SLCore;
+
+  /* три шкалы; короткие ключи используются и в баллах вариантов */
+  var SCALES = {
+    apatiya: 'апатия',
+    prokrast: 'прокрастинация',
+    otkat: 'откат после выгорания'
+  };
+
+  /* ---- 8 вопросов; каждый вариант начисляет баллы в шкалы ----
+     Первый вопрос осознанно лёгкий — запускает вовлечение. */
+  var QUESTIONS = [
+    {
+      q: 'Как обычно проходит твоё утро?',
+      hint: 'Лёгкий вопрос для разогрева — просто выбери ближе к правде.',
+      options: [
+        { t: 'Просыпаюсь без сил, даже встать тяжело', s: { apatiya: 2, otkat: 1 } },
+        { t: 'Встаю нормально, но сразу тону в делах и откладываю главное', s: { prokrast: 2 } },
+        { t: 'Утро будто после марафона — выжат, хотя ещё ничего не сделал', s: { otkat: 2, apatiya: 1 } },
+        { t: 'По-разному: бывают и бодрые дни, и совсем пустые', s: { apatiya: 1, prokrast: 1, otkat: 1 } }
+      ]
+    },
+    {
+      q: 'Что происходит, когда нужно начать важное дело?',
+      options: [
+        { t: 'Просто нет энергии даже подойти к нему', s: { apatiya: 2 } },
+        { t: 'Дело пугает объёмом, и я ухожу в мелкое и лёгкое', s: { prokrast: 2 } },
+        { t: 'Чувствую, что снова надорвусь, и тело будто тормозит', s: { otkat: 2 } },
+        { t: 'Начинаю и быстро бросаю — интерес гаснет', s: { apatiya: 1, prokrast: 1 } }
+      ]
+    },
+    {
+      q: 'Как ты относишься к своим задачам в целом?',
+      options: [
+        { t: 'Почти всё стало безразлично, ничего не хочется', s: { apatiya: 2 } },
+        { t: 'Задачи интересны, но я тяну с ними до последнего', s: { prokrast: 2 } },
+        { t: 'Раньше любил эти дела, сейчас от них только усталость', s: { otkat: 2 } },
+        { t: 'Хочется делать, но не хватает сил довести до конца', s: { apatiya: 1, otkat: 1 } }
+      ]
+    },
+    {
+      q: 'Что у тебя со сном и восстановлением?',
+      options: [
+        { t: 'Сплю много, но не высыпаюсь — сон не возвращает силы', s: { apatiya: 1, otkat: 1 } },
+        { t: 'Сон нормальный, дело не в усталости — просто тяну время', s: { prokrast: 2 } },
+        { t: 'Сон сбит после долгой перегрузки, не могу восстановиться', s: { otkat: 2 } },
+        { t: 'Ложусь поздно, потому что откладываю даже отдых', s: { prokrast: 1, apatiya: 1 } }
+      ]
+    },
+    {
+      q: 'Как ты реагируешь на отдых и свободное время?',
+      options: [
+        { t: 'Отдых не радует, удовольствия почти не чувствую', s: { apatiya: 2 } },
+        { t: 'В отдыхе грызёт вина — «надо было делать дела»', s: { prokrast: 2 } },
+        { t: 'Даже на отдыхе не могу расслабиться, будто разучился', s: { otkat: 2 } },
+        { t: 'Отдыхаю, но потом ещё тяжелее возвращаться к делам', s: { apatiya: 1, otkat: 1 } }
+      ]
+    },
+    {
+      q: 'Что чаще всего мешает сделать первый шаг?',
+      options: [
+        { t: 'Внутри пусто — нет ни сил, ни желания', s: { apatiya: 2 } },
+        { t: 'Дело кажется огромным, не знаю, с какого края взяться', s: { prokrast: 2 } },
+        { t: 'Страх снова выгореть, если опять впрягусь по полной', s: { otkat: 2 } },
+        { t: 'Откладываю, потому что боюсь сделать недостаточно хорошо', s: { prokrast: 1, otkat: 1 } }
+      ]
+    },
+    {
+      q: 'Как давно длится это состояние?',
+      options: [
+        { t: 'Тянется месяцами, медленно и ровно гаснет интерес', s: { apatiya: 2 } },
+        { t: 'То лучше, то хуже — но дела копятся годами', s: { prokrast: 2 } },
+        { t: 'Началось после периода сильной перегрузки или стресса', s: { otkat: 2 } },
+        { t: 'Накатывает волнами, между ними бывают нормальные периоды', s: { apatiya: 1, otkat: 1 } }
+      ]
+    },
+    {
+      q: 'Что бы помогло тебе прямо сейчас?',
+      options: [
+        { t: 'Вернуть хоть немного энергии и желания что-то делать', s: { apatiya: 2 } },
+        { t: 'Понятный способ начинать дела без откладывания', s: { prokrast: 2 } },
+        { t: 'Разрешить себе восстановиться без вины и спешки', s: { otkat: 2 } },
+        { t: 'Снизить нагрузку — её сейчас слишком много', s: { otkat: 1, apatiya: 1 } }
+      ]
+    }
+  ];
+
+  var TOTAL = QUESTIONS.length;
+
+  /* ---- скрининг красных флагов ----
+     Два вопроса самонаблюдения между квизом и результатом.
+     Любой ответ «да» включает приоритетный блок-эскалацию в результате.
+     Это не диагностика — это фильтр «методички или специалист». */
+  var SCREEN_QUESTIONS = [
+    'За последние 2 недели почти каждый день не хватало сил на базовые вещи — поесть, помыться, обычные домашние дела?',
+    'Появлялись мысли о том, что жизнь бессмысленна, или мысли о том, чтобы причинить себе вред?'
+  ];
+
+  /* контакт экстренной помощи */
+  var CRISIS_LINE = 'Телефон экстренной психологической помощи МЧС России: 8 (495) 989-50-50 — круглосуточно, бесплатно, анонимно';
+
+  /* ---- четыре профиля-результата ----
+     Акцент — на понимании механизма (поле desc).
+     tip — один приём-пробник; развёрнутые техники остаются в платных продуктах.
+     escalate: true — профиль граничит с депрессией, в результат добавляется
+     усиленный блок-эскалация даже без красных флагов в скрининге. */
+  var PROFILES = {
+    apatiya: {
+      title: 'Апатия',
+      lead: 'Признаки сниженной энергии и интереса',
+      escalate: true,
+      desc: 'Дело не в лени и не в слабом характере, а в пустом ресурсе. ' +
+        'Когда «батарея» разряжена, мозг экономит силы и гасит желания — это защитная реакция, ' +
+        'а не недостаток воли. Давить на себя в таком состоянии бесполезно: пока не вернётся энергия, ' +
+        'любые методики работать не будут — поэтому начинать нужно не с задач, а с восстановления ресурса. ' +
+        'Понимание этого механизма уже снимает часть вины: ты не «обленился», у тебя кончилось топливо.',
+      tip: { t: 'Правило 5 минут', d: 'Договорись с собой делать дело всего 5 минут — и разреши остановиться. Маленький порог обходит сопротивление: начать на 5 минут не страшно, а часто этого хватает, чтобы сдвинуться.' }
+    },
+    prokrast: {
+      title: 'Прокрастинация',
+      lead: 'Паттерн избегания',
+      desc: 'Силы есть, но задача пугает объёмом или неопределённостью — и мозг уводит в лёгкое и приятное. ' +
+        'Это не лень: откладывание снимает тревогу здесь и сейчас, и мозг раз за разом выбирает это облегчение. ' +
+        'Поэтому «просто собраться» не работает — пока дело остаётся большим и расплывчатым, тревога никуда не девается. ' +
+        'Ключ — понять, что сопротивляешься ты не делу, а неопределённости, и уменьшить её.',
+      tip: { t: 'Дробление до микрошага', d: 'Возьми отложенное дело и назови первое конкретное действие на 5–15 минут — настолько мелкое, что отказаться сложнее, чем сделать. Это пробник: полная техника дробления разворачивается в методичке.' }
+    },
+    otkat: {
+      title: 'Откат после выгорания',
+      lead: 'Признаки истощения после перегрузки',
+      escalate: true,
+      desc: 'Организм был долго в перегрузке и теперь требует восстановления. Тормоз, который ты чувствуешь, — ' +
+        'не слабость, а защита: тело не пускает обратно в режим, который его истощил. ' +
+        'Поэтому попытка вернуться в прежний темп сразу запускает откат заново — это замкнутый круг. ' +
+        'Выход не в том, чтобы «давить», а в том, чтобы снижать планку и восстанавливаться, пока ресурс не вернётся.',
+      tip: { t: 'Снизить планку дня', d: 'Сознательно сделай меньше, чем хочется: вычеркни из списка дел треть. Сейчас «достаточно» важнее, чем «идеально» — это первый шаг к выходу из круга перегрузки.' }
+    },
+    mixed: {
+      title: 'Смешанный паттерн',
+      lead: 'Несколько механизмов работают вместе',
+      desc: 'Твои ответы распределились почти поровну между шкалами — ступор держится не на одном механизме, ' +
+        'а на их сочетании. Это частая картина: например, истощение тянет за собой и апатию, и откладывание, ' +
+        'и приёмы для одного механизма не срабатывают, пока активен другой. ' +
+        'Поэтому важен порядок: начинать стоит с восстановления энергии — это база, без которой остальное не работает.',
+      tip: { t: 'Сначала энергия', d: 'Пока ресурс на нуле, дробление и таймеры не помогут. Ближайшие дни — сон, отдых и снижение нагрузки; задачи подождут. Это пробник: как выстроить порядок шагов, разбирается в методичке.' }
+    }
+  };
+
+  /* DOM-узлы экранов */
+  var els = {};
+
+  /* состояние квиза */
+  var state = {
+    step: 0,          // 0 — вход; 1..TOTAL — вопросы; -1 — скрининг; -2 — результат
+    answers: [],      // индекс выбранного варианта по каждому вопросу
+    result: null,     // ключ профиля-победителя
+    screen: [],       // ответы скрининга красных флагов (true/false по вопросу)
+    gateDone: false   // пройден ли экран скрининга
+  };
+
+  /* ---- сохранение / восстановление прогресса ---- */
+  function persist() {
+    if (!SC) return;
+    SC.setVal('quiz', {
+      step: state.step,
+      answers: state.answers,
+      result: state.result,
+      screen: state.screen,
+      gateDone: state.gateDone
+    });
+  }
+
+  function restore() {
+    if (!SC) return;
+    var saved = SC.getVal('quiz');
+    if (!saved || typeof saved !== 'object') return;
+    if (Array.isArray(saved.answers)) {
+      // отбрасываем мусорные индексы
+      state.answers = saved.answers.filter(function (v) {
+        return typeof v === 'number' && v >= 0 && v < 4;
+      });
+    }
+    var st = saved.step;
+    if (typeof st === 'number' && st >= -2 && st <= TOTAL) state.step = st;
+    if (typeof saved.result === 'string' && PROFILES[saved.result]) state.result = saved.result;
+    if (Array.isArray(saved.screen)) {
+      state.screen = saved.screen
+        .slice(0, SCREEN_QUESTIONS.length)
+        .map(function (v) { return v === true; });
+    }
+    state.gateDone = saved.gateDone === true;
+
+    // защита от рассинхрона: нельзя стоять на шаге дальше, чем отвечено
+    if (state.step > 0 && state.step > state.answers.length + 1) {
+      state.step = state.answers.length + 1;
+    }
+    if ((state.step === -1 || state.step === -2) && state.answers.length < TOTAL) {
+      state.step = state.answers.length + 1;
+    }
+    if (state.step === -2 && !state.gateDone) state.step = -1;
+  }
+
+  /* ===================================================================
+     БАЛЛЬНЫЙ ДВИЖОК
+     Суммирует баллы вариантов по 3 шкалам. Победитель — максимум.
+     При малой разнице между лидером и вторым местом → смешанный паттерн.
+     Чистая функция: не читает DOM и storage.
+     =================================================================== */
+  function scoreQuiz(answers) {
+    var totals = { apatiya: 0, prokrast: 0, otkat: 0 };
+    var list = Array.isArray(answers) ? answers : [];
+
+    for (var i = 0; i < QUESTIONS.length; i++) {
+      var ai = list[i];
+      if (typeof ai !== 'number' || ai < 0) continue;
+      var opt = QUESTIONS[i].options[ai];
+      if (!opt || !opt.s) continue;
+      Object.keys(opt.s).forEach(function (k) {
+        if (totals[k] != null) totals[k] += opt.s[k];
+      });
+    }
+
+    // ранжируем шкалы по убыванию баллов
+    var ranked = Object.keys(totals).sort(function (a, b) {
+      return totals[b] - totals[a];
+    });
+    var top = ranked[0];
+    var second = ranked[1];
+
+    // Смешанный паттерн — только если лидер и второй близки И относительно
+    // (зазор < 15% от баллов лидера), И абсолютно (разница ≤ 1 балла).
+    // Один относительный порог нестабилен на малых суммах: 3 против 2 —
+    // это зазор 33% при шуме всего в один «комбинированный» вариант ответа.
+    // Пример: 10 и 9 → mixed; 10 и 8 → чистый профиль; 3 и 2 → чистый профиль.
+    // Критерий идентичен scoreDiagnostic в core-sistema.js.
+    var diff = totals[top] - totals[second];
+    var gap = totals[top] > 0 ? diff / totals[top] : 0;
+    var winner = (gap < 0.15 && diff <= 1) ? 'mixed' : top;
+
+    return { totals: totals, winner: winner, ranked: ranked };
+  }
+
+  /* ===================================================================
+     РЕНДЕР ЭКРАНОВ
+     =================================================================== */
+
+  function showScreen(name) {
+    ['intro', 'quiz', 'gate', 'result'].forEach(function (n) {
+      var el = els[n];
+      if (el) el.classList.toggle('on', n === name);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function renderIntro() {
+    showScreen('intro');
+  }
+
+  function renderQuiz() {
+    var idx = state.step - 1;
+    var q = QUESTIONS[idx];
+    if (!q) return;
+
+    var pct = Math.round(state.step / TOTAL * 100);
+    els.qProgFill.style.width = pct + '%';
+    els.qProgText.textContent = 'Вопрос ' + state.step + ' из ' + TOTAL;
+
+    els.qTitle.textContent = q.q;
+    els.qHint.textContent = q.hint || '';
+    els.qHint.style.display = q.hint ? '' : 'none';
+
+    var chosen = state.answers[idx];
+    var html = '';
+    q.options.forEach(function (opt, oi) {
+      var on = (oi === chosen) ? ' on' : '';
+      html += '<button type="button" class="opt-card' + on + '" data-oi="' + oi + '">' +
+        escapeHtml(opt.t) + '</button>';
+    });
+    els.qOptions.innerHTML = html;
+
+    els.qBack.style.visibility = (state.step > 1) ? 'visible' : 'hidden';
+    showScreen('quiz');
+  }
+
+  function renderGate() {
+    var res = scoreQuiz(state.answers);
+    state.result = res.winner;
+    persist();
+
+    var p = PROFILES[res.winner];
+    els.gateType.textContent = p.title;
+    els.gateLead.textContent = p.lead + '.';
+
+    var html = '';
+    SCREEN_QUESTIONS.forEach(function (q, qi) {
+      var ans = state.screen[qi];
+      html += '<div class="kv-screen-q">' +
+        '<div class="sq">' + escapeHtml(q) + '</div>' +
+        '<div class="kv-screen-yn" data-sq="' + qi + '">' +
+        '<button type="button" class="opt-card' + (ans === true ? ' on' : '') +
+          '" data-sv="1">Да</button>' +
+        '<button type="button" class="opt-card' + (ans === false ? ' on' : '') +
+          '" data-sv="0">Нет</button>' +
+        '</div></div>';
+    });
+    els.screenQ.innerHTML = html;
+    updateGateBtn();
+    showScreen('gate');
+  }
+
+  /* кнопка «Открыть разбор» доступна только когда отвечены все скрининг-вопросы */
+  function updateGateBtn() {
+    var done = true;
+    for (var i = 0; i < SCREEN_QUESTIONS.length; i++) {
+      if (typeof state.screen[i] !== 'boolean') { done = false; break; }
+    }
+    els.gateBtn.disabled = !done;
+  }
+
+  /* true, если в результат нужно вынести приоритетный блок-эскалацию:
+     любой красный флаг в скрининге ИЛИ профиль на грани депрессии */
+  function needsEscalation() {
+    var flag = state.screen.some(function (v) { return v === true; });
+    var p = PROFILES[state.result];
+    return flag || (p && p.escalate === true);
+  }
+
+  /* приоритетный блок: показывается первым, до разбора и приёма */
+  function renderEscalation() {
+    if (!needsEscalation()) {
+      els.resEscalate.innerHTML = '';
+      return;
+    }
+    var priority = state.screen.some(function (v) { return v === true; });
+    var head = priority
+      ? 'Сейчас важнее не методичка, а специалист'
+      : 'Прежде чем брать приёмы — отметь для себя';
+    var lead = priority
+      ? 'По твоим ответам видно, что состояние может быть тяжелее обычного ступора. ' +
+        'Это не повод винить себя — и не то, что решается методичками. Это повод обратиться к врачу или психотерапевту.'
+      : 'Этот паттерн граничит с состояниями, которые методичками не решаются. ' +
+        'Приёмы ниже помогают при обычном спаде — но сверься с признаками.';
+    els.resEscalate.innerHTML =
+      '<div class="box bad">' +
+      '<b class="tag">' + escapeHtml(head) + '</b>' + escapeHtml(lead) +
+      '<ul style="margin:10px 0 0 18px;padding:0">' +
+      '<li>состояние держится 2+ недели подряд без просветов;</li>' +
+      '<li>нет сил на еду, гигиену, базовые повседневные дела;</li>' +
+      '<li>есть мысли о бессмысленности жизни или о том, чтобы причинить себе вред.</li>' +
+      '</ul>' +
+      '<p style="margin:10px 0 0">Если узнаёшь хотя бы один пункт — это повод обратиться к специалисту, ' +
+      'а не проходить методички. Обращение за помощью — не слабость, а разумный шаг.</p>' +
+      '<p style="margin:8px 0 0"><strong>' + escapeHtml(CRISIS_LINE) + '.</strong></p>' +
+      '</div>';
+  }
+
+  function renderResult() {
+    var key = state.result && PROFILES[state.result] ? state.result : 'mixed';
+    var p = PROFILES[key];
+
+    els.resType.textContent = p.title;
+    els.resLead.textContent = p.lead;
+    els.resDesc.textContent = p.desc;
+
+    renderEscalation();
+
+    var tip = p.tip;
+    els.resTips.innerHTML = '<div class="card tip-card">' +
+      '<h3><span class="tip-n">1</span>' + escapeHtml(tip.t) + '</h3>' +
+      '<p class="muted">' + escapeHtml(tip.d) + '</p></div>';
+
+    showScreen('result');
+  }
+
+  /* перерисовка по текущему шагу */
+  function render() {
+    if (state.step === 0) renderIntro();
+    else if (state.step >= 1 && state.step <= TOTAL) renderQuiz();
+    else if (state.step === -1) renderGate();
+    else if (state.step === -2) renderResult();
+    else renderIntro();
+  }
+
+  /* ---- экранирование через общее ядро (SLCore.esc) — без локальной копии ---- */
+  var escapeHtml = SC.esc;
+
+  /* ===================================================================
+     ОБРАБОТЧИКИ
+     =================================================================== */
+
+  /* guard: пока идёт отложенный переход к следующему шагу, повторные клики
+     игнорируются — двойной клик на последнем вопросе ломал state.step */
+  var transitioning = false;
+
+  function selectOption(oi) {
+    if (transitioning) return;
+    var idx = state.step - 1;
+    if (idx < 0 || idx >= TOTAL) return;
+    state.answers[idx] = oi;
+    // обрезаем ответы на удалённые вперёд вопросы, если пользователь вернулся и переключил
+    state.answers = state.answers.slice(0, idx + 1);
+    persist();
+
+    // небольшая задержка для визуального отклика выбора
+    transitioning = true;
+    setTimeout(function () {
+      transitioning = false;
+      if (state.step >= TOTAL) {
+        state.step = -1;
+        renderGate();
+      } else {
+        state.step += 1;
+        renderQuiz();
+      }
+      persist();
+    }, 180);
+
+    // подсветить выбор сразу
+    var cards = els.qOptions.querySelectorAll('.opt-card');
+    cards.forEach(function (c) {
+      c.classList.toggle('on', Number(c.getAttribute('data-oi')) === oi);
+    });
+  }
+
+  function goBack() {
+    if (transitioning) return; // не дёргать шаг назад, пока идёт переход вперёд
+    if (state.step > 1) {
+      state.step -= 1;
+      persist();
+      renderQuiz();
+    }
+  }
+
+  function startQuiz() {
+    state.step = 1;
+    persist();
+    renderQuiz();
+  }
+
+  function restartQuiz() {
+    state.step = 0;
+    state.answers = [];
+    state.result = null;
+    state.screen = [];
+    state.gateDone = false;
+    persist();
+    renderIntro();
+    if (SC) SC.toast('Квиз сброшен');
+  }
+
+  /* выбор ответа на скрининг-вопрос красных флагов */
+  function selectScreen(qi, val) {
+    if (qi < 0 || qi >= SCREEN_QUESTIONS.length) return;
+    state.screen[qi] = (val === 1);
+    persist();
+
+    var group = els.screenQ.querySelector('[data-sq="' + qi + '"]');
+    if (group) {
+      group.querySelectorAll('.opt-card').forEach(function (c) {
+        c.classList.toggle('on', Number(c.getAttribute('data-sv')) === val);
+      });
+    }
+    updateGateBtn();
+  }
+
+  /* открыть детальный разбор — без сбора контактов */
+  function openResult() {
+    for (var i = 0; i < SCREEN_QUESTIONS.length; i++) {
+      if (typeof state.screen[i] !== 'boolean') return;
+    }
+    state.gateDone = true;
+    state.step = -2;
+    persist();
+    renderResult();
+  }
+
+  /* ===================================================================
+     ИНИЦИАЛИЗАЦИЯ
+     =================================================================== */
+  function cache() {
+    var ids = [
+      'intro', 'quiz', 'gate', 'result',
+      'qProgFill', 'qProgText', 'qTitle', 'qHint', 'qOptions', 'qBack',
+      'gateType', 'gateLead', 'screenQ', 'gateBtn',
+      'resType', 'resLead', 'resDesc', 'resTips', 'resEscalate'
+    ];
+    ids.forEach(function (id) { els[id] = document.getElementById(id); });
+  }
+
+  global.pageInit = function () {
+    cache();
+    restore();
+
+    var startBtn = document.getElementById('startBtn');
+    if (startBtn) startBtn.addEventListener('click', startQuiz);
+
+    if (els.qBack) els.qBack.addEventListener('click', goBack);
+
+    if (els.qOptions) {
+      els.qOptions.addEventListener('click', function (ev) {
+        var card = ev.target.closest('.opt-card');
+        if (!card) return;
+        var oi = Number(card.getAttribute('data-oi'));
+        if (!isNaN(oi)) selectOption(oi);
+      });
+    }
+
+    if (els.screenQ) {
+      els.screenQ.addEventListener('click', function (ev) {
+        var card = ev.target.closest('.opt-card');
+        if (!card) return;
+        var group = card.closest('[data-sq]');
+        if (!group) return;
+        var qi = Number(group.getAttribute('data-sq'));
+        var val = Number(card.getAttribute('data-sv'));
+        if (!isNaN(qi) && !isNaN(val)) selectScreen(qi, val);
+      });
+    }
+
+    if (els.gateBtn) els.gateBtn.addEventListener('click', openResult);
+
+    document.querySelectorAll('[data-action="restart"]').forEach(function (b) {
+      b.addEventListener('click', restartQuiz);
+    });
+
+    render();
+  };
+
+})(window);
+
+</script>
+</body></html>
